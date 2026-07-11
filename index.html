@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduAI - Student Helper</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+header {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: white;
+    padding: 30px 20px;
+    text-align: center;
+    border-radius: 15px 15px 0 0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+header h1 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+header p {
+    font-size: 1.1em;
+    opacity: 0.95;
+}
+
+.container {
+    max-width: 800px;
+    width: 100%;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+.content {
+    padding: 40px;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: #333;
+    font-size: 1.05em;
+}
+
+textarea {
+    width: 100%;
+    min-height: 140px;
+    padding: 15px;
+    font-size: 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-family: 'Segoe UI', sans-serif;
+    resize: vertical;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 10px rgba(37, 99, 235, 0.2);
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+button {
+    padding: 14px 35px;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.clear-btn {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+.clear-btn:hover:not(:disabled) {
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+}
+
+#answer {
+    margin-top: 30px;
+    min-height: 80px;
+    padding: 20px;
+    border-radius: 10px;
+    background: #eef4ff;
+    border-left: 4px solid #2563eb;
+    display: none;
+}
+
+#answer.show {
+    display: block;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#answer b {
+    color: #2563eb;
+    font-size: 1.1em;
+}
+
+.loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.spinner {
+    border: 3px solid #e0e0e0;
+    border-top: 3px solid #2563eb;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.error {
+    background: #fee2e2;
+    border-left-color: #ef4444;
+    color: #991b1b;
+}
+
+.success {
+    background: #e0f2fe;
+    border-left-color: #0284c7;
+    color: #0c2d6b;
+}
+
+.footer {
+    text-align: center;
+    padding: 20px;
+    background: #f9fafb;
+    color: #666;
+    font-size: 0.95em;
+    border-top: 1px solid #e0e0e0;
+}
+
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 1.8em;
+    }
+    
+    .content {
+        padding: 25px;
+    }
+    
+    .button-group {
+        flex-direction: column;
+    }
+    
+    button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>📚 EduAI Student Helper</h1>
+        <p>Ask any question and get instant AI-powered answers</p>
+    </header>
+
+    <div class="content">
+        <div class="form-group">
+            <label for="question">Your Question:</label>
+            <textarea 
+                id="question" 
+                placeholder="Example: What is photosynthesis? How do I solve quadratic equations? Explain the French Revolution...">
+            </textarea>
+        </div>
+
+        <div class="button-group">
+            <button onclick="askQuestion()" id="askBtn">🤖 Ask AI</button>
+            <button onclick="clearForm()" class="clear-btn">🗑️ Clear</button>
+        </div>
+
+        <div id="answer">
+            <b>Answer:</b><br>
+            <span id="answerText">Your answer will appear here.</span>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>💡 Powered by AI | Get homework help instantly</p>
+    </div>
+</div>
+
+<script>
+function askQuestion() {
+    let question = document.getElementById("question").value.trim();
+    let askBtn = document.getElementById("askBtn");
+    let answerDiv = document.getElementById("answer");
+    let answerText = document.getElementById("answerText");
+
+    if (question === "") {
+        alert("⚠️ Please enter a question.");
+        return;
+    }
+
+    // Show loading state
+    askBtn.disabled = true;
+    answerDiv.classList.add("show");
+    answerText.innerHTML = '<div class="loading"><div class="spinner"></div>Processing your question...</div>';
+
+    // Simulate API call (Replace with real API integration)
+    setTimeout(() => {
+        generateAnswer(question, answerDiv, answerText, askBtn);
+    }, 1500);
+}
+
+function generateAnswer(question, answerDiv, answerText, askBtn) {
+    // This is a mock response - Replace with real AI API call
+    const mockAnswers = {
+        "photosynthesis": "Photosynthesis is the process by which plants convert light energy into chemical energy. It occurs in two stages: the Light-Dependent Reactions (in the thylakoid) and the Light-Independent Reactions or Calvin Cycle (in the stroma). The equation is: 6CO₂ + 6H₂O + light energy → C₆H₁₂O₆ + 6O₂.",
+        "quadratic": "To solve a quadratic equation ax² + bx + c = 0, use the quadratic formula: x = (-b ± √(b² - 4ac)) / 2a. First identify a, b, and c coefficients, calculate the discriminant (b² - 4ac), then substitute into the formula.",
+        "french revolution": "The French Revolution (1789-1799) was a period of radical social and political upheaval in France. Key causes: financial crisis, Enlightenment ideas, and inequality. Major events: storming of Bastille, Declaration of Rights, Reign of Terror, and rise of Napoleon.",
+    };
+
+    let answer = "I'm ready to help! To get real answers, I need to be connected to an AI service. Here's what I would tell you:\n\n";
+
+    // Simple keyword matching for demo
+    for (let key in mockAnswers) {
+        if (question.toLowerCase().includes(key)) {
+            answer = mockAnswers[key];
+            break;
+        }
+    }
+
+    if (!answer.includes("would tell")) {
+        answerDiv.classList.remove("error");
+        answerDiv.classList.add("success");
+    } else {
+        answer += "\n🔗 To enable full AI functionality:\n1. Sign up for OpenAI API\n2. Get your API key\n3. Set up a backend server\n4. Connect frontend to backend\n\nThis will allow real-time AI responses!";
+        answerDiv.classList.add("error");
+    }
+
+    answerText.innerHTML = answer;
+    askBtn.disabled = false;
+}
+
+function clearForm() {
+    document.getElementById("question").value = "";
+    document.getElementById("answer").classList.remove("show", "error", "success");
+    document.getElementById("question").focus();
+}
+
+// Allow Enter key to submit (Ctrl+Enter)
+document.getElementById("question").addEventListener("keydown", function(event) {
+    if (event.ctrlKey && event.key === "Enter") {
+        askQuestion();
+    }
+});
+</script>
+
+</body>
+</html>
